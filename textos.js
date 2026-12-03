@@ -90,7 +90,9 @@ const TEXTOS = {
         copiarNivel: (nivel) => `Copiar o código da ${nivel}`,
         avisoFingertip: "Fingertip: no máximo 50 cm por volta, senão a nota não vale.",
 
+        comoJogarBotao: "Como jogar",
         comoJogarArea: (area) => `Como jogar ${area}`,
+        comoJogarDia: (dia, area) => `${dia}: como jogar ${area}`,
         comoJogarFraquezas: "Como jogar os seus pontos fracos",
         videoDasDicas: "Dicas da Viscose: veja o vídeo",
         comoJogar: {
@@ -242,7 +244,9 @@ const TEXTOS = {
         copiarNivel: (nivel) => `Copy the ${nivel} code`,
         avisoFingertip: "Fingertip: 50 cm/360 at most, or the score doesn't count.",
 
+        comoJogarBotao: "How to play",
         comoJogarArea: (area) => `How to play ${area}`,
+        comoJogarDia: (dia, area) => `${dia}: how to play ${area}`,
         comoJogarFraquezas: "How to play your weak spots",
         videoDasDicas: "Tips from Viscose: watch the video",
         comoJogar: {

@@ -32,6 +32,7 @@ let resumosDeHoje = new Map();
 let rodada = 0;
 let aba = "hoje";
 let areaAberta = AREAS[0];
+let diaEscolhido = null;
 let buscando = false;
 let ultimaBusca = 0;
 let esperaDaTroca = 0;
@@ -741,7 +742,33 @@ function abrirAba(nova) {
         botao.tabIndex = aberta ? 0 : -1;
         tela["parte-" + botao.dataset.aba].hidden = !aberta;
     }
+    escolherDia(null);
+}
+
+function diaEmFoco() {
+    return (aba === "playlists" ? diaEscolhido : null) ?? new Date().getDay();
+}
+
+function escolherDia(dia) {
+    diaEscolhido = dia;
+    marcarDiaEscolhido();
     destacarNoAlvo();
+}
+
+function marcarDiaEscolhido() {
+    for (const linha of tela["parte-playlists"].children) {
+        const escolhido = Number(linha.dataset.dia) === diaEmFoco();
+        linha.classList.toggle("escolhido", escolhido);
+        linha.querySelector(".ver-dicas").setAttribute("aria-pressed", escolhido);
+    }
+}
+
+function irParaComoJogar() {
+    const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const telaEstreita = matchMedia("(max-width: 960px)").matches;
+    tela.comoJogar.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: telaEstreita ? "start" : "nearest" });
+    tela.comoJogar.classList.add("destacado");
+    setTimeout(() => tela.comoJogar.classList.remove("destacado"), 1200);
 }
 
 function focoNasFraquezas() {
@@ -751,7 +778,7 @@ function focoNasFraquezas() {
 function gruposEmFoco() {
     if (aba === "cenarios") return quadro.grupos.filter((grupo) => grupo.area === areaAberta);
     if (focoNasFraquezas()) return quadro.fraquezas;
-    const treino = SEMANA.find((item) => item.dia === new Date().getDay());
+    const treino = SEMANA.find((item) => item.dia === diaEmFoco());
     if (!treino) return [];
     return quadro.grupos.filter((grupo) => grupo.area.nome === treino.area && treino.grupos.includes(grupo.nome));
 }
@@ -773,7 +800,9 @@ function desenharComoJogar(grupos) {
     const dicas = frase("comoJogar");
     const area = grupos[0].area;
     const mesmaArea = grupos.every((grupo) => grupo.area === area);
-    tela.tituloJogar.textContent = focoNasFraquezas() ?frase("comoJogarFraquezas") : frase("comoJogarArea", area.nome);
+    if (focoNasFraquezas()) tela.tituloJogar.textContent = frase("comoJogarFraquezas");
+    else if (aba === "playlists") tela.tituloJogar.textContent = frase("comoJogarDia", frase("diasDaSemana")[diaEmFoco()], area.nome);
+    else tela.tituloJogar.textContent = frase("comoJogarArea", area.nome);
     tela.jogarGeral.textContent = (mesmaArea && dicas[area.nome].geral) || "";
     tela.jogarSensibilidade.textContent = (mesmaArea && dicas[area.nome].sensibilidade) || "";
     tela.jogarGrupos.replaceChildren(...grupos.map((grupo) => {
@@ -825,7 +854,11 @@ function desenharPlaylists() {
         const playlist = PLAYLISTS[dificuldade][treino.dia];
         const nomeDoDia = frase("diasDaSemana")[treino.dia];
         const ehHoje = treino.dia === new Date().getDay();
-        const linha = criar("section", ehHoje ? "playlist hoje" : "playlist");
+        const linha = criar("section", "playlist");
+        linha.dataset.dia = treino.dia;
+        linha.addEventListener("click", (evento) => {
+            if (!evento.target.closest("button, code")) escolherDia(treino.dia);
+        });
 
         const dia = criar("h2", "", nomeDoDia);
         if (ehHoje) dia.append(criar("small", "", frase("noDiaDeHoje")));
@@ -836,9 +869,20 @@ function desenharPlaylists() {
         const codigo = criarCodigo(playlist);
         treinoDoDia.append(area, criar("span", "", treino.grupos.join(", ")), codigo);
 
-        linha.append(dia, treinoDoDia, criarBotaoDeCopiar(codigo, frase("copiarPlaylist", nomeDoDia)));
+        const verDicas = criar("button", "ver-dicas", frase("comoJogarBotao"));
+        verDicas.type = "button";
+        verDicas.setAttribute("aria-label", frase("comoJogarDia", nomeDoDia, treino.area));
+        verDicas.addEventListener("click", () => {
+            escolherDia(treino.dia);
+            irParaComoJogar();
+        });
+
+        const botoes = criar("div", "playlist-botoes");
+        botoes.append(criarBotaoDeCopiar(codigo, frase("copiarPlaylist", nomeDoDia)), verDicas);
+        linha.append(dia, treinoDoDia, botoes);
         return linha;
     }));
+    marcarDiaEscolhido();
 }
 
 function iconeDaArea(nome) {
