@@ -56,7 +56,18 @@ const TEXTOS = {
         aPartirDe: (nota) => `A partir de ${nota}`,
         ultimasTentativas: (n) => `Últimas ${n} tentativas`,
         noDiaDeHoje: "hoje",
-        outrosDias: "outros dias"
+        outrosDias: "outros dias",
+
+        partesDoSite: "Partes do site",
+        categorias: "Categorias",
+        abaCenarios: "Cenários",
+        ondeMelhorar: "Onde melhorar",
+        separam: (n, rank) => `${n} ${n === 1 ? "subcategoria separa" : "subcategorias separam"} você de ${rank}`,
+        eMais: (n) => `e mais ${n}`,
+        separamDoCompleto: (n, rank) => `${n} ${n === 1 ? "cenário separa" : "cenários separam"} você do ${rank} completo`,
+        quaseLa: "Quase lá",
+        funcaoSemCenario: "A função acharMaisPerto não devolveu um cenário da lista.",
+        tudoNoMaximo: (rank) => `Tudo em ${rank}. Hora de subir a dificuldade.`
     },
 
     en: {
@@ -116,6 +127,17 @@ const TEXTOS = {
         aPartirDe: (nota) => `From ${nota}`,
         ultimasTentativas: (n) => `Last ${n} runs`,
         noDiaDeHoje: "today",
-        outrosDias: "other days"
+        outrosDias: "other days",
+
+        partesDoSite: "Site sections",
+        categorias: "Categories",
+        abaCenarios: "Scenarios",
+        ondeMelhorar: "To improve",
+        separam: (n, rank) => `${n} ${n === 1 ? "subcategory stands" : "subcategories stand"} between you and ${rank}`,
+        eMais: (n) => `and ${n} more`,
+        separamDoCompleto: (n, rank) => `${n} ${n === 1 ? "scenario stands" : "scenarios stand"} between you and ${rank} complete`,
+        quaseLa: "Almost there",
+        funcaoSemCenario: "The acharMaisPerto function didn't return a scenario from the list.",
+        tudoNoMaximo: (rank) => `Everything is at ${rank}. Time to move up a difficulty.`
     }
 };

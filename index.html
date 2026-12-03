@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
-    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" class="so-leitor" aria-hidden="true">
@@ -70,19 +70,29 @@
                 <ol class="escala" id="escala"></ol>
             </section>
 
-            <div class="lado">
-                <section class="cartao cartao-hoje" aria-labelledby="tituloHoje">
-                    <h2 id="tituloHoje" data-texto="hoje">Hoje</h2>
-                    <div id="hoje"></div>
-                </section>
-                <section class="cartao" aria-labelledby="tituloDias">
-                    <h2 id="tituloDias" data-texto="ultimosDias">Últimos 14 dias</h2>
-                    <div id="dias"></div>
-                </section>
-            </div>
-        </div>
+            <section class="cartao cartao-abas">
+                <div class="abas" role="tablist" data-rotulo="partesDoSite">
+                    <button type="button" role="tab" id="aba-hoje" data-aba="hoje" aria-controls="parte-hoje" data-texto="hoje">Hoje</button>
+                    <button type="button" role="tab" id="aba-cenarios" data-aba="cenarios" aria-controls="parte-cenarios" data-texto="abaCenarios">Cenários</button>
+                    <button type="button" role="tab" id="aba-melhorar" data-aba="melhorar" aria-controls="parte-melhorar" data-texto="ondeMelhorar">Onde melhorar</button>
+                </div>
 
-        <div class="areas" id="areas"></div>
+                <div class="parte" id="parte-hoje" role="tabpanel" aria-labelledby="aba-hoje">
+                    <div id="hoje"></div>
+                    <section aria-labelledby="tituloDias">
+                        <h2 id="tituloDias" data-texto="ultimosDias">Últimos 14 dias</h2>
+                        <div id="dias"></div>
+                    </section>
+                </div>
+
+                <div class="parte" id="parte-cenarios" role="tabpanel" aria-labelledby="aba-cenarios" hidden>
+                    <div class="escolha-area" id="escolhaArea" role="group" data-rotulo="categorias"></div>
+                    <div id="areas"></div>
+                </div>
+
+                <div class="parte" id="parte-melhorar" role="tabpanel" aria-labelledby="aba-melhorar" hidden></div>
+            </section>
+        </div>
     </div>
 </main>
 
@@ -99,8 +109,8 @@
 
 <div id="dica" role="tooltip" hidden></div>
 
-<script src="funcoes.js"></script>
-<script src="textos.js"></script>
-<script src="script.js"></script>
+<script src="funcoes.js?v=2"></script>
+<script src="textos.js?v=2"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

@@ -13,6 +13,8 @@ const BUSCAS_AO_MESMO_TEMPO = 3;
 const ESPERAS_PARA_TENTAR_DE_NOVO = [3000, 10000];
 const UM_MINUTO = 60 * 1000;
 const DIAS_NO_GRAFICO = 14;
+const FRAQUEZAS_NA_TELA = 4;
+const QUASE_LA_NA_TELA = 4;
 
 const tela = {};
 for (const elemento of document.querySelectorAll("[id]")) {
@@ -27,6 +29,8 @@ let ultimaExibicao = null;
 let avisos = {};
 let resumosDeHoje = new Map();
 let rodada = 0;
+let aba = "hoje";
+let areaAberta = AREAS[0];
 let buscando = false;
 let ultimaBusca = 0;
 let esperaDaTroca = 0;
@@ -192,6 +196,10 @@ async function buscarQuadro() {
         grupos,
         cenarios,
         rank: ranks[rankGeral - 1] ?? SEM_RANK,
+        proximoRank: ranks[rankGeral],
+        fraquezas: grupos
+            .filter((grupo) => Math.floor(grupo.nivel) === rankGeral && rankGeral < ranks.length)
+            .sort((a, b) => a.nivel - b.nivel),
         noRank: cenarios.filter((cenario) => nivelDo(cenario) >= rankGeral).length
     };
 }
@@ -290,6 +298,8 @@ function mostrarQuadro(novo) {
         tela.dias.replaceChildren();
     }
     desenharAreas();
+    desenharMelhorar();
+    destacarNoAlvo();
 }
 
 function mostrarTreino(novo, falhas, quando) {
@@ -302,6 +312,8 @@ function mostrarTreino(novo, falhas, quando) {
     desenharHoje(falhas === 0);
     desenharDias();
     desenharAreas();
+    desenharMelhorar();
+    destacarNoAlvo();
     avisos.situacao = null;
     tela.situacao.textContent = quando.toLocaleTimeString(frase("regiao"), frase("formatoDaHora"));
 }
@@ -584,6 +596,7 @@ function desenharAlvo() {
         });
         fatia.dataset.dica = grupo.area.nome + " · " + grupo.nome + "\n" + grupo.rank.name + (maisFraca ? "\n" + frase("seuMaisFraco") : "");
 
+        fatia.dataset.grupo = grupo.id;
         const casas = criarSvg("g", { class: "casas" });
         ranks.forEach((rankDaCasa, posicao) => {
             const dentro = RAIO_DO_MIOLO + 4 + posicao * altura;
@@ -662,11 +675,36 @@ function desenharAlvoVazio() {
 }
 
 function irParaGrupo(id) {
+    areaAberta = quadro.grupos.find((grupo) => grupo.id === id).area;
+    desenharAreas();
+    abrirAba("cenarios");
     const grupo = document.getElementById(id);
     const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    grupo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "center" });
+    grupo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "nearest" });
     grupo.classList.add("destacado");
-    setTimeout(() => grupo.classList.remove("destacado"), 2200);
+    setTimeout(() => grupo.classList.remove("destacado"), 1800);
+}
+
+function abrirAba(nova) {
+    aba = nova;
+    for (const botao of document.querySelectorAll("[data-aba]")) {
+        const aberta = botao.dataset.aba === aba;
+        botao.setAttribute("aria-selected", aberta);
+        botao.tabIndex = aberta ? 0 : -1;
+        tela["parte-" + botao.dataset.aba].hidden = !aberta;
+    }
+    destacarNoAlvo();
+}
+
+function destacarNoAlvo() {
+    if (!quadro) return;
+    let acesos = quadro.grupos;
+    if (aba === "cenarios") acesos = quadro.grupos.filter((grupo) => grupo.area === areaAberta);
+    if (aba === "melhorar" && quadro.fraquezas.length) acesos = quadro.fraquezas;
+    const ids = acesos.map((grupo) => grupo.id);
+    for (const fatia of tela.alvo.querySelectorAll(".fatia")) {
+        fatia.classList.toggle("apagada", !ids.includes(fatia.dataset.grupo));
+    }
 }
 
 function situacaoDo(cenario) {
@@ -681,26 +719,114 @@ function situacaoDo(cenario) {
 }
 
 function desenharAreas() {
-    tela.areas.replaceChildren(...AREAS.map((area) => {
-        const cartao = criar("section", "cartao area");
-        const titulo = criar("h2");
-        titulo.append(criarIcone(area.icone), area.nome);
-        cartao.append(titulo);
-        for (const grupo of quadro.grupos.filter((item) => item.area === area)) {
-            const linha = criar("div", "grupo");
-            linha.id = grupo.id;
-            linha.style.setProperty("--cor", grupo.rank.color);
-            linha.append(criar("h3", "", grupo.nome), ...grupo.cenarios.map(desenharCenario));
-            cartao.append(linha);
-        }
-        return cartao;
+    tela.escolhaArea.replaceChildren(...AREAS.map((area) => {
+        const botao = criar("button");
+        botao.type = "button";
+        botao.setAttribute("aria-pressed", area === areaAberta);
+        botao.append(criarIcone(area.icone), criar("span", "", area.nome));
+        botao.addEventListener("click", () => {
+            areaAberta = area;
+            desenharAreas();
+            destacarNoAlvo();
+            tela.escolhaArea.children[AREAS.indexOf(area)].focus({ preventScroll: true });
+        });
+        return botao;
+    }));
+    tela.areas.replaceChildren(...quadro.grupos.filter((grupo) => grupo.area === areaAberta).map((grupo) => {
+        const linha = criar("div", "grupo");
+        linha.id = grupo.id;
+        linha.style.setProperty("--cor", grupo.rank.color);
+        linha.append(criar("h3", "", grupo.nome), ...grupo.cenarios.map(desenharCenario));
+        return linha;
     }));
 }
 
-function desenharAnel(cenario, situacao) {
+function desenharMelhorar() {
+    const { fraquezas, proximoRank, cenarios, ranks, noRank } = quadro;
+    const partes = [];
+
+    if (fraquezas.length) {
+        const bloco = criar("section", "bloco");
+        bloco.append(criar("h2", "", frase("separam", fraquezas.length, proximoRank.name)));
+        bloco.append(...fraquezas.slice(0, FRAQUEZAS_NA_TELA).map(desenharFraqueza));
+        const sobra = fraquezas.length - FRAQUEZAS_NA_TELA;
+        if (sobra > 0) bloco.append(criar("p", "apoio", frase("eMais", sobra)));
+        partes.push(bloco);
+    }
+
+    const perto = escolherQuaseLa(cenarios);
+    if (!perto) {
+        partes.push(criar("p", "apoio", frase("funcaoSemCenario")));
+    } else if (perto.length) {
+        const bloco = criar("section", "bloco");
+        const lista = criar("div", "quase-la");
+        lista.append(...perto.map(desenharQuaseLa));
+        bloco.append(criar("h2", "", proximoRank ? frase("quaseLa") : frase("separamDoCompleto", cenarios.length - noRank, ranks.at(-1).name)), lista);
+        partes.push(bloco);
+    }
+
+    if (!partes.length) partes.push(criar("p", "apoio", frase("tudoNoMaximo", ranks.at(-1).name)));
+    tela["parte-melhorar"].replaceChildren(...partes);
+}
+
+function escolherQuaseLa(cenarios) {
+    let candidatos = cenarios
+        .filter((cenario) => cenario.recorde > 0 && situacaoDo(cenario).proximo)
+        .map((cenario) => ({ nome: cenario.nome, porcentagem: (nivelDo(cenario) % 1) * 100 }))
+        .filter((candidato) => candidato.porcentagem > 0);
+    const escolhidos = [];
+    while (candidatos.length && escolhidos.length < QUASE_LA_NA_TELA) {
+        const escolhido = typeof window.acharMaisPerto === "function"
+            ? chamar("acharMaisPerto", [...candidatos])
+            : [...candidatos].sort((a, b) => b.porcentagem - a.porcentagem)[0];
+        if (!candidatos.includes(escolhido)) return null;
+        escolhidos.push(cenarios.find((cenario) => cenario.nome === escolhido.nome));
+        candidatos = candidatos.filter((candidato) => candidato !== escolhido);
+    }
+    return escolhidos;
+}
+
+function desenharFraqueza(grupo) {
+    const cenario = grupo.cenarios.reduce((melhor, atual) => (nivelDo(atual) > nivelDo(melhor) ? atual : melhor));
+    const situacao = situacaoDo(cenario);
+    const botao = criar("button", "fraqueza");
+    botao.type = "button";
+
+    const nome = criar("span", "fraqueza-nome");
+    nome.append(criar("b", "", grupo.nome), criar("small", "", grupo.area.nome));
+
+    const degraus = criar("span", "fraqueza-degraus");
+    cenario.ranks.forEach((rank, posicao) => {
+        const degrau = criar("i", posicao === situacao.alcancadas ? "andando" : "");
+        degrau.style.setProperty("--cor", rank.color);
+        degrau.style.setProperty("--cheio", Math.min(1, Math.max(0, grupo.nivel - posicao)) * 100 + "%");
+        degraus.append(degrau);
+    });
+
+    const falta = criar("span", "fraqueza-falta");
+    falta.append(criar("span", "", cenario.nome), criar("span", "", ""));
+    falta.lastChild.append(...comNegrito(frase("faltam", escreverFalta(situacao.falta), situacao.proximo.name)));
+
+    botao.append(criarIcone(grupo.area.icone), nome, degraus, falta);
+    botao.addEventListener("click", () => irParaGrupo(grupo.id));
+    return botao;
+}
+
+function desenharQuaseLa(cenario) {
+    const situacao = situacaoDo(cenario);
+    const botao = criar("button", "cenario");
+    botao.type = "button";
+    botao.style.setProperty("--cor", situacao.proximo.color);
+    const falta = criar("span", "quase-la-falta");
+    falta.append(...comNegrito(frase("faltam", escreverFalta(situacao.falta), situacao.proximo.name)));
+    botao.append(criarAnel((nivelDo(cenario) % 1) * 100), falta, criar("span", "cenario-nome", cenario.nome));
+    botao.addEventListener("click", () => abrirDetalhe(cenario));
+    return botao;
+}
+
+function criarAnel(porcentagem, riscos = []) {
     const raio = 35;
     const volta = 2 * Math.PI * raio;
-    const porcentagem = situacao.jogou ? porcentagemDe(cenario.recorde, cenario) : null;
     const anel = criarSvg("svg", { viewBox: "0 0 78 78", class: "anel", "aria-hidden": "true" });
     anel.append(criarSvg("circle", { cx: 39, cy: 39, r: raio, class: "anel-fundo" }));
     if (porcentagem !== null) {
@@ -715,13 +841,17 @@ function desenharAnel(cenario, situacao) {
             transform: "rotate(-90 39 39)"
         }));
     }
-    for (const meta of cenario.metas.slice(0, -1)) {
-        const posicao = porcentagemDe(meta, cenario);
-        if (posicao === null) break;
-        anel.append(criarSvg("line", { x1: 39, x2: 39, y1: -0.5, y2: 8.5, class: "anel-risco", transform: "rotate(" + posicao * 3.6 + " 39 39)" }));
+    for (const risco of riscos) {
+        if (risco === null) break;
+        anel.append(criarSvg("line", { x1: 39, x2: 39, y1: -0.5, y2: 8.5, class: "anel-risco", transform: "rotate(" + risco * 3.6 + " 39 39)" }));
     }
     anel.append(criarSvg("text", { x: 39, y: 47, class: porcentagem === null ? "sem-nota" : "" }, escreverPorcentagem(porcentagem)));
     return anel;
+}
+
+function desenharAnel(cenario, situacao) {
+    const porcentagem = situacao.jogou ? porcentagemDe(cenario.recorde, cenario) : null;
+    return criarAnel(porcentagem, cenario.metas.slice(0, -1).map((meta) => porcentagemDe(meta, cenario)));
 }
 
 function desenharCenario(cenario) {
@@ -909,6 +1039,8 @@ function trocarIdioma(novo) {
     } else if (quadro) {
         desenharAlvo();
         desenharAreas();
+        desenharMelhorar();
+        destacarNoAlvo();
     }
     for (const [lugar, aviso] of Object.entries(naTela)) {
         if (aviso) avisar(lugar, aviso.chave, ...aviso.valores);
@@ -974,6 +1106,18 @@ for (const botao of document.querySelectorAll("[data-idioma]")) {
     botao.addEventListener("click", () => trocarIdioma(botao.dataset.idioma));
 }
 
+const botoesDasAbas = [...document.querySelectorAll("[data-aba]")];
+for (const botao of botoesDasAbas) {
+    botao.addEventListener("click", () => abrirAba(botao.dataset.aba));
+    botao.addEventListener("keydown", (evento) => {
+        const passo = { ArrowRight: 1, ArrowLeft: -1 }[evento.key];
+        if (!passo) return;
+        const vizinho = botoesDasAbas.at((botoesDasAbas.indexOf(botao) + passo) % botoesDasAbas.length);
+        abrirAba(vizinho.dataset.aba);
+        vizinho.focus();
+    });
+}
+
 function buscarSeFazTempo(espera) {
     const naTela = document.visibilityState === "visible";
     if (jogador && naTela && !buscando && Date.now() - ultimaBusca > espera) carregar();
@@ -983,5 +1127,6 @@ document.addEventListener("visibilitychange", () => buscarSeFazTempo(UM_MINUTO))
 setInterval(() => buscarSeFazTempo(5 * UM_MINUTO), UM_MINUTO);
 
 escreverTextosFixos();
+abrirAba("hoje");
 mostrarJogador();
 carregar();
