@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ártemis</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" class="so-leitor" aria-hidden="true">
+    <symbol id="icone-estrela" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z"/></symbol>
+    <symbol id="icone-atualizar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></symbol>
+    <symbol id="icone-sair" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></symbol>
+    <symbol id="icone-fechar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="icone-control" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 15c3.5-9 7-9 9-3s4.500 5 6.500-1.500"/><circle cx="19.500" cy="7.500" r="2.500" fill="currentColor"/></symbol>
+    <symbol id="icone-reactive" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-8 4 8 5-8"/><circle cx="19.500" cy="14.500" r="2.500" fill="currentColor"/></symbol>
+    <symbol id="icone-flick" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.500" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14.500L19 5M12.500 5H19v6.500"/></symbol>
+    <symbol id="icone-click" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/></symbol>
+</svg>
+
+<nav class="barra">
+    <div class="barra-miolo">
+        <span class="marca"><img src="icone.svg" alt="" width="26" height="26"> Ártemis</span>
+        <fieldset class="dificuldades">
+            <legend class="so-leitor" data-texto="dificuldade">Dificuldade</legend>
+            <label class="easier"><input type="radio" name="dificuldade" value="easier">Easier</label>
+            <label class="medium"><input type="radio" name="dificuldade" value="medium">Medium</label>
+            <label class="hard"><input type="radio" name="dificuldade" value="hard">Hard</label>
+        </fieldset>
+        <div class="direita">
+            <div class="jogador" id="jogador" hidden>
+                <span class="situacao" id="situacao" role="status"></span>
+                <button type="button" class="botao-icone" id="atualizar" data-rotulo="buscarAgora" data-dica><svg><use href="#icone-atualizar"/></svg></button>
+                <span class="nome-jogador" id="nomeJogador"></span>
+                <button type="button" class="botao-icone" id="trocar" data-rotulo="trocarJogador" data-dica><svg><use href="#icone-sair"/></svg></button>
+            </div>
+            <div class="idiomas" role="group" aria-label="Idioma / Language">
+                <button type="button" data-idioma="pt" lang="pt-BR" aria-label="Português">PT</button>
+                <button type="button" data-idioma="en" lang="en" aria-label="English">EN</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <p class="aviso" id="aviso" role="alert"></p>
+
+    <section class="entrada" id="entrada" hidden>
+        <form id="formulario">
+            <h1 data-texto="titulo">Só jogue. As notas vêm sozinhas.</h1>
+            <label for="usuario" data-texto="seuUsuario">Seu usuário do KovaaK's</label>
+            <div class="entrada-linha">
+                <input type="text" id="usuario" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                <button type="submit" class="botao" id="entrar" data-texto="entrar">Entrar</button>
+            </div>
+            <p class="erro" id="erroEntrada" role="alert"></p>
+            <p class="apoio"><span data-texto="semConta">Não tem? Crie em</span> <a href="https://kovaaks.com" target="_blank" rel="noopener">kovaaks.com</a> <span data-texto="semContaFim">com a sua conta Steam.</span></p>
+        </form>
+        <div id="alvoVazio" aria-hidden="true"></div>
+    </section>
+
+    <div id="painel" hidden>
+        <div class="resumo">
+            <section class="cartao cartao-alvo" data-rotulo="rankPorSubcategoria">
+                <div id="alvo"></div>
+                <ol class="escala" id="escala"></ol>
+            </section>
+
+            <div class="lado">
+                <section class="cartao cartao-hoje" aria-labelledby="tituloHoje">
+                    <h2 id="tituloHoje" data-texto="hoje">Hoje</h2>
+                    <div id="hoje"></div>
+                </section>
+                <section class="cartao" aria-labelledby="tituloDias">
+                    <h2 id="tituloDias" data-texto="ultimosDias">Últimos 14 dias</h2>
+                    <div id="dias"></div>
+                </section>
+            </div>
+        </div>
+
+        <div class="areas" id="areas"></div>
+    </div>
+</main>
+
+<dialog id="detalhe" aria-labelledby="detalheNome">
+    <div class="detalhe-topo">
+        <div>
+            <p class="apoio" id="detalheGrupo"></p>
+            <h2 id="detalheNome"></h2>
+        </div>
+        <button type="button" class="botao-icone" id="fechar" data-rotulo="fechar"><svg><use href="#icone-fechar"/></svg></button>
+    </div>
+    <div id="detalheCorpo"></div>
+</dialog>
+
+<div id="dica" role="tooltip" hidden></div>
+
+<script src="funcoes.js"></script>
+<script src="textos.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
