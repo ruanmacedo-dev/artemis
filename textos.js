@@ -90,6 +90,47 @@ const TEXTOS = {
         copiarNivel: (nivel) => `Copiar o código da ${nivel}`,
         avisoFingertip: "Fingertip: no máximo 50 cm por volta, senão a nota não vale.",
 
+        comoJogarArea: (area) => `Como jogar ${area}`,
+        comoJogarFraquezas: "Como jogar os seus pontos fracos",
+        videoDasDicas: "Dicas da Viscose: veja o vídeo",
+        comoJogar: {
+            "Control Tracking": {
+                geral: "O alvo vira aos poucos, então corrija devagar também. Só acelere quando acertar sempre. O músculo menor começa o movimento e o maior continua.",
+                sensibilidade: "Sensibilidade: de 30 a 50 cm por volta.",
+                grupos: {
+                    Arm: "O braço guia, mas não trabalha sozinho. Se for difícil usar o braço, uma sensibilidade mais lenta que 50 cm ensina.",
+                    Wrist: "Corrija com o pulso ou os dedos e vá passando o movimento para o braço, aos poucos.",
+                    Fingertip: "São os dedos que movem o pulso, mesmo parecendo parados. Se for difícil, use uma sensibilidade mais rápida.",
+                    Blending: "Braço, pulso e dedos no mesmo movimento, sem pausa na troca de um para o outro."
+                }
+            },
+            "Reactive Tracking": {
+                geral: "Errou a maioria das correções? Vá mais devagar até acertar sempre. A consistência vale mais que a velocidade.",
+                sensibilidade: "Sensibilidade: a Viscose costuma usar de 28 a 35 cm por volta aqui.",
+                grupos: {
+                    Control: "Corrija rápido e freie logo, para voltar a seguir o alvo com calma. Cuide da tensão, senão o pulso trava.",
+                    Speed: "O ajuste é mais rápido, mas continua sob controle. Se errar muito, desacelere.",
+                    Reading: "Perceba a aceleração do alvo. Ele vira mais vezes e pede ajustes mais secos."
+                }
+            },
+            "Flick Tech": {
+                geral: "Flick controlado, não só rápido. A velocidade sobe aos poucos, junto com o controle.",
+                grupos: {
+                    Speed: "Não vá na força bruta. Pouse firme no alvo e solte a tensão cedo, ainda no meio do flick.",
+                    Stability: "Nunca erre a primeira puxada, mesmo que custe um pouco de velocidade.",
+                    Micro: "Igual ao Speed, em movimentos menores. Puxada seca e limpa, com os músculos menores.",
+                    Evasive: "O que conta é depois do flick: chegou no alvo, siga ele com estabilidade."
+                }
+            },
+            "Click Timing": {
+                grupos: {
+                    Reading: "Parte é acertar, parte é entender o que o alvo vai fazer. Com muitos alvos, acompanhe todos com a visão periférica.",
+                    Precision: "Mova o mouse só o necessário. Quanto mais perto do centro do alvo, maior a chance de acertar.",
+                    Linear: "Mire onde o alvo vai estar, não onde ele está. Conforme melhorar, diminua essa distância."
+                }
+            }
+        },
+
         guiaTitulo: "Como treinar, segundo a Viscose",
         etapas: [
             "Comece aqui. Foi feita para quem nunca treinou conseguir um rank em poucas tentativas.",
@@ -200,6 +241,47 @@ const TEXTOS = {
         rodadas: (n) => `${n} ${n === 1 ? "run" : "runs"} of each scenario`,
         copiarNivel: (nivel) => `Copy the ${nivel} code`,
         avisoFingertip: "Fingertip: 50 cm/360 at most, or the score doesn't count.",
+
+        comoJogarArea: (area) => `How to play ${area}`,
+        comoJogarFraquezas: "How to play your weak spots",
+        videoDasDicas: "Tips from Viscose: watch the video",
+        comoJogar: {
+            "Control Tracking": {
+                geral: "The target changes direction gradually, so take your time correcting too. Only speed up once you're consistent. The smaller muscle group starts the movement and the larger one follows through.",
+                sensibilidade: "Sensitivity: 30 to 50 cm/360.",
+                grupos: {
+                    Arm: "Your arm leads, but it doesn't work alone. If you struggle to use it, going slower than 50 cm/360 helps you learn.",
+                    Wrist: "Correct with your wrist or fingertips, then gradually hand the movement over to your arm.",
+                    Fingertip: "Your fingertips move your wrist, even when they look still. If you struggle, play on a faster sensitivity.",
+                    Blending: "Arm, wrist and fingertips in the same movement, with no delay when switching between them."
+                }
+            },
+            "Reactive Tracking": {
+                geral: "Missing most of your corrections? Slow down until you land them consistently. Consistency matters more than speed.",
+                sensibilidade: "Sensitivity: Viscose usually plays these at 28 to 35 cm/360.",
+                grupos: {
+                    Control: "Correct fast, then slow right down into controlled tracking. Watch your tension, or your wrist locks up.",
+                    Speed: "Your adjustments are faster, but still under control. If you miss a lot, slow down.",
+                    Reading: "Pick up on the target's acceleration. It strafes more often and needs snappier adjustments."
+                }
+            },
+            "Flick Tech": {
+                geral: "Controlled flicks, not just fast ones. Speed goes up gradually, along with your control.",
+                grupos: {
+                    Speed: "Don't rely on brute force. Land steady on the target and release tension early in the flick.",
+                    Stability: "Never miss your initial flick, even if it costs some speed.",
+                    Micro: "Same as Speed, with smaller movements. Snappy, clean flicks using smaller muscle groups.",
+                    Evasive: "What counts is what happens after the flick: once you land, keep tracking with stability."
+                }
+            },
+            "Click Timing": {
+                grupos: {
+                    Reading: "Part of it is hitting the target, part is telling what it's going to do. With many targets, follow them all in your peripheral vision.",
+                    Precision: "Move your mouse only as much as you have to. The closer to center mass, the better your odds.",
+                    Linear: "Aim where the target will be, not where it is. As you improve, reduce how far ahead you aim."
+                }
+            }
+        },
 
         guiaTitulo: "How to train, according to Viscose",
         etapas: [

@@ -744,19 +744,46 @@ function abrirAba(nova) {
     destacarNoAlvo();
 }
 
+function focoNasFraquezas() {
+    return aba === "melhorar" || (aba === "hoje" && new Date().getDay() === 6);
+}
+
+function gruposEmFoco() {
+    if (aba === "cenarios") return quadro.grupos.filter((grupo) => grupo.area === areaAberta);
+    if (focoNasFraquezas()) return quadro.fraquezas;
+    const treino = SEMANA.find((item) => item.dia === new Date().getDay());
+    if (!treino) return [];
+    return quadro.grupos.filter((grupo) => grupo.area.nome === treino.area && treino.grupos.includes(grupo.nome));
+}
+
 function destacarNoAlvo() {
     if (!quadro) return;
-    let acesos = quadro.grupos;
-    if (aba === "playlists") {
-        const treino = SEMANA.find((item) => item.dia === new Date().getDay());
-        if (treino) acesos = quadro.grupos.filter((grupo) => grupo.area.nome === treino.area && treino.grupos.includes(grupo.nome));
-    }
-    if (aba === "cenarios") acesos = quadro.grupos.filter((grupo) => grupo.area === areaAberta);
-    if (aba === "melhorar" && quadro.fraquezas.length) acesos = quadro.fraquezas;
+    const emFoco = gruposEmFoco();
+    const acesos = aba === "hoje" || !emFoco.length ? quadro.grupos : emFoco;
     const ids = acesos.map((grupo) => grupo.id);
     for (const fatia of tela.alvo.querySelectorAll(".fatia")) {
         fatia.classList.toggle("apagada", !ids.includes(fatia.dataset.grupo));
     }
+    desenharComoJogar(emFoco.slice(0, FRAQUEZAS_NA_TELA));
+}
+
+function desenharComoJogar(grupos) {
+    tela.comoJogar.hidden = !grupos.length;
+    if (!grupos.length) return;
+    const dicas = frase("comoJogar");
+    const area = grupos[0].area;
+    const mesmaArea = grupos.every((grupo) => grupo.area === area);
+    tela.tituloJogar.textContent = focoNasFraquezas() ?frase("comoJogarFraquezas") : frase("comoJogarArea", area.nome);
+    tela.jogarGeral.textContent = (mesmaArea && dicas[area.nome].geral) || "";
+    tela.jogarSensibilidade.textContent = (mesmaArea && dicas[area.nome].sensibilidade) || "";
+    tela.jogarGrupos.replaceChildren(...grupos.map((grupo) => {
+        const cartao = criar("div", "jogar-grupo");
+        const nome = criar("h3", "", grupo.nome);
+        nome.prepend(criarIcone(grupo.area.icone));
+        if (!mesmaArea) nome.append(criar("small", "", grupo.area.nome));
+        cartao.append(nome, criar("p", "", dicas[grupo.area.nome].grupos[grupo.nome]));
+        return cartao;
+    }));
 }
 
 function situacaoDo(cenario) {
