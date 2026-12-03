@@ -31,7 +31,7 @@ const TEXTOS = {
         noRank: (n, total, rank) => `${n} dos ${total} cenários em ${rank} ou acima`,
 
         hoje: "Hoje",
-        semTreino: "Nenhum treino ainda. Jogue e volte aqui.",
+        semTreino: "Nada jogado hoje ainda. Jogue e volte aqui.",
         mediaDoTreino: "Média do treino\n0% é a primeira cor, 100% é a última",
         cenarios: (n) => (n === 1 ? "cenário" : "cenários"),
         tentativas: (n) => (n === 1 ? "tentativa" : "tentativas"),
@@ -61,13 +61,53 @@ const TEXTOS = {
         partesDoSite: "Partes do site",
         categorias: "Categorias",
         abaCenarios: "Cenários",
+        abaPlaylists: "Playlists",
+        diasDaSemana: ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"],
+        copiar: "Copiar",
+        copiado: "Copiado",
+        copiarPlaylist: (dia) => `Copiar o código de ${dia}`,
+        nomeNoJogo: (nome) => `No KovaaK's ela se chama\n${nome}`,
         ondeMelhorar: "Onde melhorar",
         separam: (n, rank) => `${n} ${n === 1 ? "subcategoria separa" : "subcategorias separam"} você de ${rank}`,
         eMais: (n) => `e mais ${n}`,
         separamDoCompleto: (n, rank) => `${n} ${n === 1 ? "cenário separa" : "cenários separam"} você do ${rank} completo`,
         quaseLa: "Quase lá",
         funcaoSemCenario: "A função acharMaisPerto não devolveu um cenário da lista.",
-        tudoNoMaximo: (rank) => `Tudo em ${rank}. Hora de subir a dificuldade.`
+        tudoNoMaximo: (rank) => `Tudo em ${rank}. Continue neste nível para refinar a técnica.`,
+
+        seuTreino: (nivel) => `Seu treino na ${nivel}`,
+        vendoNivel: "Vendo o seu nível.",
+        semNivel: "Não consegui ver o seu nível. Clique em buscar de novo, ali em cima.",
+        folga: "folga",
+        descanse: (area) => `Descanse. Amanhã é ${area}.`,
+        pontoFraco: "ponto fraco",
+        joguePontoFraco: "Jogue os cenários que mais seguram o seu rank.",
+        verOndeMelhorar: "Ver onde melhorar",
+        soEste: "Só este nível por enquanto",
+        refinar: "Para refinar a técnica",
+        testar: "Para testar a técnica",
+        rodadas: (n) => `${n} ${n === 1 ? "rodada" : "rodadas"} de cada cenário`,
+        copiarNivel: (nivel) => `Copiar o código da ${nivel}`,
+        avisoFingertip: "Fingertip: no máximo 50 cm por volta, senão a nota não vale.",
+
+        guiaTitulo: "Como treinar, segundo a Viscose",
+        etapas: [
+            "Comece aqui. Foi feita para quem nunca treinou conseguir um rank em poucas tentativas.",
+            "Quando fizer *Mammoth* com folga na Easier, junte a Medium. A Easier continua.",
+            "Por volta de *Lavender* na Medium, junte a Hard. A Medium continua."
+        ],
+        voceEstaAqui: "Você está aqui",
+        subcategoriasEm: (n, total, rank) => `${n} de ${total} subcategorias em ${rank}`,
+        motivos: [
+            ["Por que continuar no mais fácil?", "O cenário fácil refina a sua técnica. O difícil põe essa técnica à prova. Você precisa dos dois. Viscose, perto do topo da Hard, ainda joga a Medium."],
+            ["Uma meta por cenário", "Não rode a lista no automático. Olhe a sua nota, escolha uma meta e descubra o que na sua técnica impede você de chegar nela."],
+            ["Easier não é só para iniciante", "O nome fala do cenário, não de quem joga. Tem jogador avançado que não chega no último rank da Medium."]
+        ],
+        regrasDaNota: "Para a nota valer: FOV horizontal de 103 ou mais e, no Fingertip, no máximo 50 cm por volta.",
+        creditos: "A ordem, os dias e as rodadas são sugestão deste site, não da Viscose.",
+        vejaOriginal: "Veja o original:",
+        video: "vídeo",
+        artigo: "texto"
     },
 
     en: {
@@ -102,7 +142,7 @@ const TEXTOS = {
         noRank: (n, total, rank) => `${n} of ${total} scenarios at ${rank} or higher`,
 
         hoje: "Today",
-        semTreino: "No training yet. Play, then come back.",
+        semTreino: "Nothing played yet today. Play, then come back.",
         mediaDoTreino: "Session average\n0% is the first color, 100% is the last",
         cenarios: (n) => (n === 1 ? "scenario" : "scenarios"),
         tentativas: (n) => (n === 1 ? "run" : "runs"),
@@ -132,12 +172,52 @@ const TEXTOS = {
         partesDoSite: "Site sections",
         categorias: "Categories",
         abaCenarios: "Scenarios",
+        abaPlaylists: "Playlists",
+        diasDaSemana: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        copiar: "Copy",
+        copiado: "Copied",
+        copiarPlaylist: (dia) => `Copy the ${dia} code`,
+        nomeNoJogo: (nome) => `In KovaaK's it's called\n${nome}`,
         ondeMelhorar: "To improve",
         separam: (n, rank) => `${n} ${n === 1 ? "subcategory stands" : "subcategories stand"} between you and ${rank}`,
         eMais: (n) => `and ${n} more`,
         separamDoCompleto: (n, rank) => `${n} ${n === 1 ? "scenario stands" : "scenarios stand"} between you and ${rank} complete`,
         quaseLa: "Almost there",
         funcaoSemCenario: "The acharMaisPerto function didn't return a scenario from the list.",
-        tudoNoMaximo: (rank) => `Everything is at ${rank}. Time to move up a difficulty.`
+        tudoNoMaximo: (rank) => `Everything is at ${rank}. Keep playing this level to refine your technique.`,
+
+        seuTreino: (nivel) => `Your ${nivel} training`,
+        vendoNivel: "Checking your level.",
+        semNivel: "Couldn't check your level. Hit refresh at the top.",
+        folga: "rest day",
+        descanse: (area) => `Take a break. Tomorrow is ${area}.`,
+        pontoFraco: "weak spots",
+        joguePontoFraco: "Play the scenarios that hold your rank back the most.",
+        verOndeMelhorar: "See what to improve",
+        soEste: "Only this level for now",
+        refinar: "To refine your technique",
+        testar: "To stress test your technique",
+        rodadas: (n) => `${n} ${n === 1 ? "run" : "runs"} of each scenario`,
+        copiarNivel: (nivel) => `Copy the ${nivel} code`,
+        avisoFingertip: "Fingertip: 50 cm/360 at most, or the score doesn't count.",
+
+        guiaTitulo: "How to train, according to Viscose",
+        etapas: [
+            "Start here. It's made so brand new players can get a rank in a couple of tries.",
+            "Once you comfortably get *Mammoth* on Easier, add Medium. Easier stays.",
+            "Around *Lavender* on Medium, add Hard. Medium stays."
+        ],
+        voceEstaAqui: "You are here",
+        subcategoriasEm: (n, total, rank) => `${n} of ${total} subcategories at ${rank}`,
+        motivos: [
+            ["Why keep playing the easier one?", "Easier scenarios refine your technique. Harder ones stress test it. You need both. Viscose, close to the top of Hard, still plays Medium."],
+            ["One goal per scenario", "Don't run the list on autopilot. Look at your score, set a goal and figure out what in your technique is keeping you from it."],
+            ["Easier isn't just for beginners", "The name describes the scenarios, not the player. Some advanced players can't reach the top rank on Medium."]
+        ],
+        regrasDaNota: "For a score to count: horizontal FOV of 103 or more and, on Fingertip, 50 cm/360 at most.",
+        creditos: "The order, the days and the number of runs are this site's suggestion, not Viscose's.",
+        vejaOriginal: "See the original:",
+        video: "video",
+        artigo: "article"
     }
 };

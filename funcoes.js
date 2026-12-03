@@ -23,3 +23,14 @@ function separarNotasDeHoje(tentativas, hoje) {
         }
         return notasDeHoje
 }
+
+
+function acharMaisPerto(cenarios) {
+        let maisPerto = cenarios[0]
+        for (const cenario of cenarios) {
+            if (cenario.porcentagem > maisPerto.porcentagem) {
+                maisPerto = cenario
+            }
+        }
+        return maisPerto
+}

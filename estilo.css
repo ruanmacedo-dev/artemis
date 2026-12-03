@@ -402,8 +402,219 @@ h1 {
 
 #parte-hoje {
     display: grid;
-    grid-template: 1fr auto / minmax(0, 1fr);
-    gap: 28px;
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+    gap: 26px;
+}
+
+#plano {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.plano-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.9rem;
+}
+
+.plano-titulo svg {
+    width: 32px;
+    height: 32px;
+    flex: none;
+}
+
+.passos {
+    margin-top: 10px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+    counter-reset: passo;
+}
+
+.passos + .apoio {
+    margin-top: 8px;
+}
+
+.passo {
+    position: relative;
+    padding: 14px 14px 18px;
+    border-radius: 14px;
+    background: var(--fundo);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.passo::after, .nivel::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--cores);
+}
+
+.passo h3 {
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--texto);
+    font-size: 1.6rem;
+}
+
+.numerados h3::before {
+    counter-increment: passo;
+    content: counter(passo);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--texto);
+    color: var(--fundo);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+}
+
+.passo strong {
+    color: var(--texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.ver-fraquezas {
+    margin-top: 10px;
+    justify-self: start;
+}
+
+.guia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+}
+
+.etapas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.etapa {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--fundo);
+    color: var(--texto-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.etapa.atual {
+    background: var(--superficie-2);
+    color: var(--texto);
+}
+
+.etapa p strong {
+    color: var(--texto);
+    font-weight: 650;
+}
+
+.etapa-niveis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.nivel {
+    position: relative;
+    padding: 4px 12px 8px;
+    border-radius: 8px;
+    background: var(--superficie-2);
+    color: var(--texto);
+    font-weight: 600;
+    overflow: hidden;
+}
+
+.atual .nivel {
+    background: var(--fundo);
+}
+
+.nivel + .nivel {
+    margin-left: 18px;
+    overflow: visible;
+}
+
+.nivel + .nivel::before {
+    content: "+";
+    position: absolute;
+    left: -18px;
+    color: var(--texto-2);
+}
+
+.nivel + .nivel::after {
+    border-radius: 0 0 8px 8px;
+}
+
+.etapa-aqui {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--texto);
+    color: var(--fundo);
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.etapa-progresso {
+    display: grid;
+    gap: 6px;
+    font-size: 0.8rem;
+}
+
+.etapa-riscos {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+}
+
+.etapa-riscos i {
+    height: 8px;
+    border-radius: 2px;
+    background: var(--superficie-2);
+}
+
+.etapa-riscos .cheio {
+    background: var(--cor);
+}
+
+.motivos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.motivos div {
+    padding: 0 16px;
+}
+
+.motivos h3 {
+    margin-bottom: 6px;
+    font-size: 1.25rem;
+}
+
+.guia-fim {
+    padding: 16px 16px 0;
+    border-top: 1px solid var(--linha);
+    display: grid;
+    gap: 4px;
 }
 
 #parte-melhorar {
@@ -446,6 +657,96 @@ h1 {
 .escolha-area svg {
     width: 26px;
     height: 26px;
+}
+
+#parte-playlists {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+}
+
+.playlist {
+    margin: 0 -12px;
+    padding: 12px;
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 102px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.playlist.hoje {
+    background: var(--superficie-2);
+}
+
+.playlist h2 small {
+    display: block;
+    color: var(--texto-2);
+    font-family: "Inter Variable", system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.playlist-treino {
+    display: grid;
+    gap: 1px;
+    color: var(--texto-2);
+    font-size: 0.8rem;
+}
+
+.playlist-treino b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.playlist-treino svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.playlist-treino code {
+    justify-self: start;
+    font-family: inherit;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.copiar {
+    min-width: 108px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--superficie-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.playlist.hoje .copiar {
+    background: var(--texto);
+    color: var(--fundo);
+}
+
+.copiar:hover {
+    background: #323845;
+}
+
+.playlist.hoje .copiar:hover {
+    background: #fff;
+}
+
+.copiar svg {
+    width: 17px;
+    height: 17px;
 }
 
 .bloco h2 {
@@ -664,18 +965,14 @@ h1 {
 }
 
 #hoje {
-    margin-top: 10px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-}
-
-#hoje:has(.sem-treino) {
-    align-content: center;
-}
-
-#hoje {
     gap: 18px;
+}
+
+#hoje h2 + .apoio {
+    margin-top: -12px;
 }
 
 .placar {
@@ -824,24 +1121,8 @@ h1 {
     color: var(--ouro);
 }
 
-.sem-treino {
-    padding: 12px 0 28px;
-    align-self: center;
-    display: grid;
-    justify-items: center;
-    gap: 16px;
-    color: var(--texto-2);
-    text-align: center;
-}
-
-.sem-treino svg {
-    width: 132px;
-    height: 132px;
-    color: var(--linha-forte);
-}
-
 .colunas {
-    height: 112px;
+    height: 88px;
     margin-top: 14px;
     display: grid;
     grid-template-columns: repeat(14, minmax(0, 1fr));
@@ -1226,6 +1507,19 @@ dialog::backdrop {
         position: static;
     }
 
+    .cartao-abas {
+        min-height: 0;
+        order: -1;
+    }
+
+    .etapas, .motivos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .motivos {
+        gap: 18px;
+    }
+
     .barra-miolo {
         grid-template-columns: auto 1fr;
     }
@@ -1305,9 +1599,38 @@ dialog::backdrop {
         -webkit-line-clamp: 3;
     }
 
+    .abas {
+        grid-auto-columns: auto;
+        gap: 2px;
+    }
+
     .abas button {
-        padding-inline: 2px;
-        font-size: 0.82rem;
+        padding-inline: 4px;
+        font-size: 0.8rem;
+    }
+
+    .playlist {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 12px;
+    }
+
+    .playlist h2 {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .copiar {
+        min-width: 100px;
+    }
+
+    .passos {
+        grid-auto-flow: row;
+    }
+
+    .motivos div, .guia-fim {
+        padding-inline: 0;
     }
 
     .escolha-area button {

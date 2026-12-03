@@ -8,13 +8,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
-    <link rel="stylesheet" href="estilo.css?v=2">
+    <link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" class="so-leitor" aria-hidden="true">
     <symbol id="icone-estrela" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z"/></symbol>
     <symbol id="icone-atualizar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></symbol>
     <symbol id="icone-sair" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></symbol>
+    <symbol id="icone-copiar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1"/></g></symbol>
+    <symbol id="icone-feito" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
     <symbol id="icone-fechar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="icone-control" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 15c3.5-9 7-9 9-3s4.500 5 6.500-1.500"/><circle cx="19.500" cy="7.500" r="2.500" fill="currentColor"/></symbol>
     <symbol id="icone-reactive" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-8 4 8 5-8"/><circle cx="19.500" cy="14.500" r="2.500" fill="currentColor"/></symbol>
@@ -73,17 +75,21 @@
             <section class="cartao cartao-abas">
                 <div class="abas" role="tablist" data-rotulo="partesDoSite">
                     <button type="button" role="tab" id="aba-hoje" data-aba="hoje" aria-controls="parte-hoje" data-texto="hoje">Hoje</button>
+                    <button type="button" role="tab" id="aba-playlists" data-aba="playlists" aria-controls="parte-playlists" data-texto="abaPlaylists">Playlists</button>
                     <button type="button" role="tab" id="aba-cenarios" data-aba="cenarios" aria-controls="parte-cenarios" data-texto="abaCenarios">Cenários</button>
                     <button type="button" role="tab" id="aba-melhorar" data-aba="melhorar" aria-controls="parte-melhorar" data-texto="ondeMelhorar">Onde melhorar</button>
                 </div>
 
                 <div class="parte" id="parte-hoje" role="tabpanel" aria-labelledby="aba-hoje">
+                    <div id="plano"></div>
                     <div id="hoje"></div>
                     <section aria-labelledby="tituloDias">
                         <h2 id="tituloDias" data-texto="ultimosDias">Últimos 14 dias</h2>
                         <div id="dias"></div>
                     </section>
                 </div>
+
+                <div class="parte" id="parte-playlists" role="tabpanel" aria-labelledby="aba-playlists" hidden></div>
 
                 <div class="parte" id="parte-cenarios" role="tabpanel" aria-labelledby="aba-cenarios" hidden>
                     <div class="escolha-area" id="escolhaArea" role="group" data-rotulo="categorias"></div>
@@ -93,6 +99,16 @@
                 <div class="parte" id="parte-melhorar" role="tabpanel" aria-labelledby="aba-melhorar" hidden></div>
             </section>
         </div>
+
+        <section class="cartao guia" aria-labelledby="tituloGuia">
+            <h2 id="tituloGuia" data-texto="guiaTitulo">Como treinar, segundo a Viscose</h2>
+            <ol class="etapas" id="etapas"></ol>
+            <div class="motivos" id="motivos"></div>
+            <div class="guia-fim">
+                <p class="apoio" data-texto="regrasDaNota">Para a nota valer: FOV horizontal de 103 ou mais e, no Fingertip, no máximo 50 cm por volta.</p>
+                <p class="apoio"><span data-texto="creditos">A ordem, os dias e as rodadas são sugestão deste site, não da Viscose.</span> <span data-texto="vejaOriginal">Veja o original:</span> <a href="https://www.youtube.com/watch?v=VARQNEdQYbw" target="_blank" rel="noopener" data-texto="video">vídeo</a>, <a href="https://rin-site.pages.dev/resources/viscbenches" target="_blank" rel="noopener" data-texto="artigo">texto</a>.</p>
+            </div>
+        </section>
     </div>
 </main>
 
@@ -109,8 +125,9 @@
 
 <div id="dica" role="tooltip" hidden></div>
 
-<script src="funcoes.js?v=2"></script>
-<script src="textos.js?v=2"></script>
-<script src="script.js?v=2"></script>
+<script src="funcoes.js?v=3"></script>
+<script src="textos.js?v=3"></script>
+<script src="playlists.js?v=3"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

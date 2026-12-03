@@ -1,5 +1,6 @@
 const KOVAAKS = "https://kovaaks.com/webapp-backend";
 const BENCHMARKS = { easier: 686, medium: 687, hard: 688 };
+const NOMES_DOS_NIVEIS = { easier: "Easier", medium: "Medium", hard: "Hard" };
 const AREAS = [
     { nome: "Control Tracking", icone: "control", grupos: ["Arm", "Wrist", "Fingertip", "Blending"] },
     { nome: "Reactive Tracking", icone: "reactive", grupos: ["Control", "Speed Track", "Reading Track"] },
@@ -35,6 +36,8 @@ let buscando = false;
 let ultimaBusca = 0;
 let esperaDaTroca = 0;
 const buscasRecentes = new Map();
+let niveis = {};
+let procurouNiveis = false;
 
 function ler(chave, padrao) {
     try {
@@ -161,9 +164,9 @@ async function pedir(caminho, parametros) {
     return dados;
 }
 
-async function buscarQuadro() {
+async function buscarQuadro(nivelPedido) {
     const dados = await pedir("benchmarks/player-progress-rank-benchmark", {
-        benchmarkId: BENCHMARKS[dificuldade],
+        benchmarkId: BENCHMARKS[nivelPedido],
         steamId: jogador.steamId,
         page: 0,
         max: 100
@@ -192,6 +195,8 @@ async function buscarQuadro() {
     const cenarios = grupos.flatMap((grupo) => grupo.cenarios);
     const rankGeral = Math.floor(Math.min(...grupos.map((grupo) => grupo.nivel)));
     return {
+        dificuldade: nivelPedido,
+        quando: Date.now(),
         ranks,
         grupos,
         cenarios,
@@ -245,11 +250,12 @@ async function carregar() {
     avisar("situacao", "buscando");
 
     try {
-        const novo = await buscarQuadro();
+        const novo = await buscarQuadro(dificuldade);
         if (!aindaVale()) return;
         const primeiraVez = !quadro || quadro.dificuldade !== dificuldade;
-        novo.dificuldade = dificuldade;
         if (primeiraVez) mostrarQuadro(novo);
+        await buscarNiveis(novo, aindaVale);
+        if (!aindaVale()) return;
 
         const jogados = novo.cenarios.filter((cenario) => cenario.recorde > 0);
         const fila = [...jogados];
@@ -286,6 +292,38 @@ async function carregar() {
     }
 }
 
+async function buscarNiveis(novo, aindaVale) {
+    niveis[novo.dificuldade] = novo;
+    for (const nivel of Object.keys(BENCHMARKS)) {
+        if (niveis[nivel] && Date.now() - niveis[nivel].quando < UM_MINUTO) continue;
+        try {
+            const outro = await buscarQuadro(nivel);
+            if (!aindaVale()) return;
+            niveis[nivel] = outro;
+        } catch (erro) {
+            if (!aindaVale()) return;
+            console.warn("Sem resposta para o nível " + nivel, erro);
+        }
+    }
+    procurouNiveis = true;
+    desenharPlano();
+}
+
+function quantasChegaram({ nivel, rank }) {
+    const degrau = niveis[nivel].ranks.findIndex((item) => item.name === rank) + 1;
+    return niveis[nivel].grupos.filter((grupo) => Math.floor(grupo.nivel) >= degrau).length;
+}
+
+function acharEtapa() {
+    if (!niveis.easier || !niveis.medium || !niveis.hard) return null;
+    for (let posicao = ETAPAS.length - 1; posicao > 0; posicao--) {
+        const { entrada, treino } = ETAPAS[posicao];
+        const jaTemRank = niveis[treino.at(-1).nivel].rank !== SEM_RANK;
+        if (jaTemRank || quantasChegaram(entrada) === niveis[entrada.nivel].grupos.length) return posicao;
+    }
+    return 0;
+}
+
 function mostrarQuadro(novo) {
     const trocou = !quadro || quadro.dificuldade !== novo.dificuldade;
     quadro = novo;
@@ -297,6 +335,7 @@ function mostrarQuadro(novo) {
         tela.hoje.replaceChildren();
         tela.dias.replaceChildren();
     }
+    desenharPlano();
     desenharAreas();
     desenharMelhorar();
     destacarNoAlvo();
@@ -309,7 +348,9 @@ function mostrarTreino(novo, falhas, quando) {
     tela.painel.hidden = false;
     ultimaExibicao = { falhas, quando };
     avisar("aviso", falhas ? "falhas" : null, falhas);
+    desenharPlano();
     desenharHoje(falhas === 0);
+    desenharPlaylists();
     desenharDias();
     desenharAreas();
     desenharMelhorar();
@@ -321,6 +362,7 @@ function mostrarTreino(novo, falhas, quando) {
 function trocarDificuldade(nova) {
     dificuldade = nova;
     guardar("dificuldade", dificuldade);
+    desenharPlaylists();
     if (!jogador) return;
     rodada++;
     buscando = false;
@@ -404,12 +446,11 @@ function desenharHoje(buscaCompleta) {
     }
 
     if (buscaCompleta) guardarRecordes(chaveRecordes, salvos, resumos, hoje);
+    const tituloDoTreino = criar("h2", "", frase("seuTreino", NOMES_DOS_NIVEIS[quadro.dificuldade]));
     const jogados = resumos.filter((resumo) => resumo.notas.length);
     for (const resumo of jogados) resumosDeHoje.set(resumo.cenario.nome, resumo);
     if (!jogados.length) {
-        const vazio = criar("div", "sem-treino");
-        vazio.append(criarIcone("click"), criar("p", "", frase("semTreino")));
-        tela.hoje.replaceChildren(vazio);
+        tela.hoje.replaceChildren(tituloDoTreino, criar("p", "apoio", frase("semTreino")));
         return;
     }
 
@@ -432,7 +473,7 @@ function desenharHoje(buscaCompleta) {
     );
     placar.append(numero, contas);
 
-    const partes = [placar];
+    const partes = [tituloDoTreino, placar];
     const diferenca = compararComONormal(jogados);
     if (diferenca !== null) partes.push(desenharBalanca(diferenca));
     if (recordes.length) {
@@ -638,16 +679,23 @@ function desenharAlvo() {
     });
 
     const temRank = rank !== SEM_RANK;
+    const completo = noRank === cenarios.length;
+    const linhasDaConta = completo ? [frase("completo")] : [frase("progresso", noRank, cenarios.length), frase("cenarios", cenarios.length)];
+    const alturaDoNome = temRank ? (completo ? 4 : -3) : 9;
     alvo.append(
         criarSvg("circle", { cx: CENTRO.x, cy: CENTRO.y, r: RAIO_DO_MIOLO - 2, fill: temRank ? rank.color : "#20242d" }),
-        criarSvg("text", { x: CENTRO.x, y: CENTRO.y + (temRank ? 4 : 9), class: "miolo-nome", fill: temRank ? letraSobre(rank.color) : "#a3a9b6" }, rank.name)
+        criarSvg("text", { x: CENTRO.x, y: CENTRO.y + alturaDoNome, class: "miolo-nome", fill: temRank ? letraSobre(rank.color) : "#a3a9b6" }, rank.name)
     );
     if (temRank) {
-        const completo = noRank === cenarios.length;
-        const conta = criarSvg("text", { x: CENTRO.x, y: CENTRO.y + 23, class: "miolo-conta", fill: letraSobre(rank.color) }, completo ? frase("completo") : frase("progresso", noRank, cenarios.length));
+        const conta = linhasDaConta.map((linha, posicao) => criarSvg("text", {
+            x: CENTRO.x,
+            y: CENTRO.y + alturaDoNome + 18 + posicao * 14,
+            class: "miolo-conta",
+            fill: letraSobre(rank.color)
+        }, linha));
         const miolo = criarSvg("circle", { cx: CENTRO.x, cy: CENTRO.y, r: RAIO_DO_MIOLO - 2, fill: "transparent" });
         miolo.dataset.dica = rank.name + (completo ? " " + frase("completo") : "") + "\n" + frase("noRank", noRank, cenarios.length, rank.name);
-        alvo.append(conta, miolo);
+        alvo.append(...conta, miolo);
     }
     tela.alvo.replaceChildren(alvo);
 
@@ -699,6 +747,10 @@ function abrirAba(nova) {
 function destacarNoAlvo() {
     if (!quadro) return;
     let acesos = quadro.grupos;
+    if (aba === "playlists") {
+        const treino = SEMANA.find((item) => item.dia === new Date().getDay());
+        if (treino) acesos = quadro.grupos.filter((grupo) => grupo.area.nome === treino.area && treino.grupos.includes(grupo.nome));
+    }
     if (aba === "cenarios") acesos = quadro.grupos.filter((grupo) => grupo.area === areaAberta);
     if (aba === "melhorar" && quadro.fraquezas.length) acesos = quadro.fraquezas;
     const ids = acesos.map((grupo) => grupo.id);
@@ -739,6 +791,150 @@ function desenharAreas() {
         linha.append(criar("h3", "", grupo.nome), ...grupo.cenarios.map(desenharCenario));
         return linha;
     }));
+}
+
+function desenharPlaylists() {
+    tela["parte-playlists"].replaceChildren(...SEMANA.map((treino) => {
+        const playlist = PLAYLISTS[dificuldade][treino.dia];
+        const nomeDoDia = frase("diasDaSemana")[treino.dia];
+        const ehHoje = treino.dia === new Date().getDay();
+        const linha = criar("section", ehHoje ? "playlist hoje" : "playlist");
+
+        const dia = criar("h2", "", nomeDoDia);
+        if (ehHoje) dia.append(criar("small", "", frase("noDiaDeHoje")));
+
+        const treinoDoDia = criar("div", "playlist-treino");
+        const area = criar("b");
+        area.append(criarIcone(iconeDaArea(treino.area)), treino.area);
+        const codigo = criarCodigo(playlist);
+        treinoDoDia.append(area, criar("span", "", treino.grupos.join(", ")), codigo);
+
+        linha.append(dia, treinoDoDia, criarBotaoDeCopiar(codigo, frase("copiarPlaylist", nomeDoDia)));
+        return linha;
+    }));
+}
+
+function iconeDaArea(nome) {
+    return AREAS.find((area) => area.nome === nome).icone;
+}
+
+function criarCodigo(playlist) {
+    const codigo = criar("code", "", playlist.codigo);
+    codigo.dataset.dica = frase("nomeNoJogo", playlist.nome);
+    return codigo;
+}
+
+function criarBotaoDeCopiar(codigo, rotulo) {
+    const botao = criar("button", "copiar");
+    botao.type = "button";
+    botao.setAttribute("aria-label", rotulo);
+    botao.append(criarIcone("copiar"), criar("span", "", frase("copiar")));
+    botao.addEventListener("click", () => copiarCodigo(botao, codigo));
+    return botao;
+}
+
+function desenharPlano() {
+    const chave = "etapa-" + jogador.steamId;
+    const achada = acharEtapa();
+    if (achada !== null) guardar(chave, achada);
+    const etapa = achada ?? ler(chave, null);
+    const diaDaSemana = new Date().getDay();
+    const treino = SEMANA.find((item) => item.dia === diaDaSemana);
+
+    const titulo = criar("h2", "plano-titulo", frase("diasDaSemana")[diaDaSemana] + ": ");
+    const partes = [titulo];
+    if (treino) {
+        titulo.append(treino.area);
+        titulo.prepend(criarIcone(iconeDaArea(treino.area)));
+        partes.push(criar("p", "apoio", treino.grupos.join(", ")));
+        if (etapa === null) partes.push(criar("p", "apoio", frase(procurouNiveis ? "semNivel" : "vendoNivel")));
+        else partes.push(desenharPassos(ETAPAS[etapa].treino, diaDaSemana));
+        if (treino.grupos.includes("Fingertip")) partes.push(criar("p", "apoio", frase("avisoFingertip")));
+    } else if (diaDaSemana === 6) {
+        titulo.append(frase("pontoFraco"));
+        const botao = criar("button", "copiar ver-fraquezas", frase("verOndeMelhorar"));
+        botao.type = "button";
+        botao.addEventListener("click", () => {
+            abrirAba("melhorar");
+            tela["aba-melhorar"].focus();
+        });
+        partes.push(criar("p", "apoio", frase("joguePontoFraco")), botao);
+    } else {
+        titulo.append(frase("folga"));
+        partes.push(criar("p", "apoio", frase("descanse", SEMANA[0].area)));
+    }
+    tela.plano.replaceChildren(...partes);
+    desenharGuia(etapa);
+}
+
+function desenharPassos(treino, diaDaSemana) {
+    const passos = criar("ol", treino.length > 1 ? "passos numerados" : "passos");
+    passos.append(...treino.map(({ nivel, rodadas, motivo }) => {
+        const passo = criar("li", "passo " + nivel);
+        const texto = criar("div", "playlist-treino");
+        const codigo = criarCodigo(PLAYLISTS[nivel][diaDaSemana]);
+        texto.append(
+            criar("h3", "", NOMES_DOS_NIVEIS[nivel]),
+            criar("strong", "", frase("rodadas", rodadas)),
+            criar("span", "", frase(motivo)),
+            codigo
+        );
+        passo.append(texto, criarBotaoDeCopiar(codigo, frase("copiarNivel", NOMES_DOS_NIVEIS[nivel])));
+        return passo;
+    }));
+    return passos;
+}
+
+function desenharGuia(etapaAtual) {
+    tela.etapas.replaceChildren(...ETAPAS.map(({ entrada, treino }, posicao) => {
+        const etapa = criar("li", posicao === etapaAtual ? "etapa atual" : "etapa");
+        const nomes = criar("div", "etapa-niveis");
+        for (const { nivel } of treino) nomes.append(criar("b", "nivel " + nivel, NOMES_DOS_NIVEIS[nivel]));
+        const texto = criar("p");
+        texto.append(...comNegrito(frase("etapas")[posicao]));
+        etapa.append(nomes, texto);
+
+        if (posicao === etapaAtual) {
+            etapa.setAttribute("aria-current", "step");
+            etapa.append(criar("strong", "etapa-aqui", frase("voceEstaAqui")));
+        } else if (posicao === etapaAtual + 1 && etapaAtual !== null && niveis[entrada.nivel]) {
+            etapa.append(desenharProgressoDaEtapa(entrada));
+        }
+        return etapa;
+    }));
+
+    tela.motivos.replaceChildren(...frase("motivos").map(([titulo, texto]) => {
+        const motivo = criar("div");
+        motivo.append(criar("h3", "", titulo), criar("p", "apoio", texto));
+        return motivo;
+    }));
+}
+
+function desenharProgressoDaEtapa(entrada) {
+    const { grupos, ranks } = niveis[entrada.nivel];
+    const chegaram = quantasChegaram(entrada);
+    const progresso = criar("div", "etapa-progresso");
+    const riscos = criar("div", "etapa-riscos");
+    riscos.style.setProperty("--cor", ranks.find((rank) => rank.name === entrada.rank).color);
+    riscos.append(...grupos.map((_, posicao) => criar("i", posicao < chegaram ? "cheio" : "")));
+    progresso.append(riscos, criar("span", "", frase("subcategoriasEm", chegaram, grupos.length, entrada.rank)));
+    return progresso;
+}
+
+async function copiarCodigo(botao, codigo) {
+    try {
+        await navigator.clipboard.writeText(codigo.textContent);
+    } catch {
+        getSelection().selectAllChildren(codigo);
+        return;
+    }
+    botao.classList.add("copiado");
+    botao.replaceChildren(criarIcone("feito"), criar("span", "", frase("copiado")));
+    clearTimeout(botao.espera);
+    botao.espera = setTimeout(() => {
+        botao.classList.remove("copiado");
+        botao.replaceChildren(criarIcone("copiar"), criar("span", "", frase("copiar")));
+    }, 1800);
 }
 
 function desenharMelhorar() {
@@ -1031,6 +1227,7 @@ function trocarIdioma(novo) {
     idioma = novo;
     guardar("idioma", idioma);
     escreverTextosFixos();
+    desenharPlaylists();
 
     const naTela = { ...avisos };
     if (quadro && ultimaExibicao) {
@@ -1038,6 +1235,7 @@ function trocarIdioma(novo) {
         mostrarTreino(quadro, ultimaExibicao.falhas, ultimaExibicao.quando);
     } else if (quadro) {
         desenharAlvo();
+        desenharPlano();
         desenharAreas();
         desenharMelhorar();
         destacarNoAlvo();
@@ -1078,6 +1276,8 @@ tela.formulario.addEventListener("submit", async (evento) => {
 tela.trocar.addEventListener("click", () => {
     jogador = null;
     buscasRecentes.clear();
+    niveis = {};
+    procurouNiveis = false;
     quadro = null;
     rodada++;
     buscando = false;
@@ -1127,6 +1327,7 @@ document.addEventListener("visibilitychange", () => buscarSeFazTempo(UM_MINUTO))
 setInterval(() => buscarSeFazTempo(5 * UM_MINUTO), UM_MINUTO);
 
 escreverTextosFixos();
+desenharPlaylists();
 abrirAba("hoje");
 mostrarJogador();
 carregar();
